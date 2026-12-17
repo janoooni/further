@@ -53,10 +53,10 @@ def main():
     assert "'assets/" not in js
     js = js.replace('</script', '<\\/script')
     inline = lambda p: '<script>\n' + (ROOT / p).read_text().replace('</script', '<\\/script') + '\n</script>'
-    html = html.replace('<link rel="stylesheet" href="css/style.css">', '<style>\n' + css + '\n</style>')
+    html = re.sub(r'<link rel="stylesheet" href="css/style\.css(\?v=[^"]*)?">', lambda m: '<style>\n' + css + '\n</style>', html)
     html = html.replace('<script src="data/geo.js"></script>', inline('data/geo.js'))
     html = html.replace('<script src="data/relief.js"></script>', inline('data/relief.js'))
-    html = html.replace('<script type="module" src="js/main.js"></script>', '<script type="module">\n' + js + '</script>')
+    html = re.sub(r'<script type="module" src="js/main\.js(\?v=[^"]*)?"></script>', lambda m: '<script type="module">\n' + js + '</script>', html)
     for bad in ('href="css/', 'src="data/', 'src="js/'):
         assert bad not in html, bad
     out = ROOT / 'further.html'
