@@ -11,7 +11,7 @@ export const TOURS = {
     { sel: '#corner', icon: 'feedback', title: 'Any time', text: 'Open this guide, send feedback, or end the game whenever you like.' },
   ],
   play: [
-    { sel: '#ctrlHint', icon: 'bat', title: 'You are her', text: TOUCH ? 'She flies forward on her own. Drag your finger left or right to steer.' : 'She flies forward on her own. Steer with the mouse or arrow keys. On a phone, drag.' },
+    { sel: '#ctrlHint', icon: 'bat', title: 'You are her', text: TOUCH ? 'She flies forward on her own. Drag your finger left or right to steer. Stuck? Hold Back up.' : 'She flies forward on her own. Steer with the mouse or arrow keys. Stuck? Hold the down arrow to back up.' },
     { sel: '#echoBtn', icon: 'echo', title: 'Echo', text: (TOUCH ? 'Tap this button, or tap the screen.' : 'Click, tap or press Space.') + ' For a moment, her call lights up the rock around her. Then it is dark again.' },
     { sel: '#quest', icon: 'agave', title: 'Tonight\u2019s goal', text: 'Only a few agave are in flower, hidden in side passages. A sweet, warm echo means one is close. Gold scent drifts out near it.' },
     { sel: '#mPup', icon: 'pup', title: 'Her pup', text: 'Her pup, growing inside her. Listen: when she drinks, you can hear its heart.' },

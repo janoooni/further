@@ -443,6 +443,16 @@ body.meet #toast { bottom: auto; top: 70px; }
   body.meet #subs p { font-size: 14px; padding: 4px 10px; }
 }
 
+/* back up: shown on touch screens, hold to reverse */
+#backBtn { display: none; position: absolute; left: 50%; bottom: 26px; transform: translateX(calc(-100% - 70px)); align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(12,14,20,.72); color: #F6F4EF;
+  font: 600 15px Helvetica, Arial, sans-serif; cursor: pointer; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+#backBtn .ico { display: flex; }
+#backBtn.on { background: rgba(242,181,68,.9); color: #1A1407; }
+@media (pointer: coarse) { #backBtn { display: flex; } }
+@media (max-height: 500px) and (orientation: landscape) { #backBtn { bottom: 18px; transform: translateX(calc(-100% - 48px)); padding: 7px 12px; font-size: 13px; } }
+@media (max-width: 600px) and (orientation: portrait) { #backBtn { left: 10px; bottom: 30px; transform: none; padding: 9px 13px; font-size: 14px; } }
+
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 <script>
@@ -495,6 +505,7 @@ window.RELIEF = {coordinates: [[-119.0,37.6],[-89.0,37.6],[-89.0,13.4],[-119.0,1
       <div class="miniN">N</div>
     </div>
     <button id="carryBtn" class="hidden" type="button" aria-label="Carry her pup"><span class="ico" id="carryIcon"></span><span>Carry <kbd>C</kbd></span></button>
+    <button id="backBtn" type="button" aria-label="Back up"><span class="ico" id="backIcon"></span><span>Back up</span></button>
     <button id="echoBtn" type="button" data-tour="echo" aria-label="Echo">
       <svg viewBox="0 0 100 100" class="ring"><circle cx="50" cy="50" r="45" class="track"/><circle cx="50" cy="50" r="45" class="bar" id="echoBar"/></svg>
       <span class="ico" id="echoIcon"></span><span class="key">Space</span>
@@ -794,6 +805,7 @@ const P = {
   heal: '<path d="M12 3c2 3 6 4 6 9a6 6 0 0 1-12 0c0-5 4-6 6-9z"/><path d="M12 10v6M9 13h6"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  back: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   check: '<path d="M4 12.5l5 5L20 6.5"/>',
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -2515,8 +2527,9 @@ class Level {
     b.h += b.steer * 1.75 * dt;
     const e = run.energy;
     const pupCap = this.pup && !this.carry && this.pupS.stamina < 0.2 ? 0.6 : 1;
-    const want = 4.4 * (run.heavy || 1) * (this.carry ? 0.85 : 1) * pupCap * (input.slow ? 0.45 : 1) * (0.7 + 0.3 * clamp(e / 40, 0, 1));
-    b.speed = lerp(b.speed, want, damp(0.06, dt));
+    let want = 4.4 * (run.heavy || 1) * (this.carry ? 0.85 : 1) * pupCap * (input.slow ? 0.45 : 1) * (0.7 + 0.3 * clamp(e / 40, 0, 1));
+    if (input.back) want = -1.9;   // down arrow: she backs away from the rock
+    b.speed = lerp(b.speed, want, damp(input.back ? 0.12 : 0.06, dt));
     b.x += Math.cos(b.h) * b.speed * dt;
     b.z += Math.sin(b.h) * b.speed * dt;
 
@@ -2559,6 +2572,13 @@ class Level {
       if (this.pup && !this.carry) this.pupS.answer = 0.15;
     }
     if (!this.touching) this.lastFree = this.freeT;
+    // pinned against rock for a while without backing up: she turns herself free
+    if (!this.stuckRef || this.t - this.stuckRef.t > 1) {
+      const moved = this.stuckRef ? Math.hypot(b.x - this.stuckRef.x, b.z - this.stuckRef.z) : 9;
+      this.stuck = this.touching && moved < 0.6 && !input.back ? (this.stuck || 0) + 1 : 0;
+      this.stuckRef = { x: b.x, z: b.z, t: this.t };
+    }
+    if (this.stuck >= 2) b.h += 2.4 * dt;
     this.wasTouching = this.touching;
     this.shake = Math.max(0, this.shake - dt);
 
@@ -3745,7 +3765,7 @@ const TOURS = {
     { sel: '#corner', icon: 'feedback', title: 'Any time', text: 'Open this guide, send feedback, or end the game whenever you like.' },
   ],
   play: [
-    { sel: '#ctrlHint', icon: 'bat', title: 'You are her', text: TOUCH ? 'She flies forward on her own. Drag your finger left or right to steer.' : 'She flies forward on her own. Steer with the mouse or arrow keys. On a phone, drag.' },
+    { sel: '#ctrlHint', icon: 'bat', title: 'You are her', text: TOUCH ? 'She flies forward on her own. Drag your finger left or right to steer. Stuck? Hold Back up.' : 'She flies forward on her own. Steer with the mouse or arrow keys. Stuck? Hold the down arrow to back up.' },
     { sel: '#echoBtn', icon: 'echo', title: 'Echo', text: (TOUCH ? 'Tap this button, or tap the screen.' : 'Click, tap or press Space.') + ' For a moment, her call lights up the rock around her. Then it is dark again.' },
     { sel: '#quest', icon: 'agave', title: 'Tonight\u2019s goal', text: 'Only a few agave are in flower, hidden in side passages. A sweet, warm echo means one is close. Gold scent drifts out near it.' },
     { sel: '#mPup', icon: 'pup', title: 'Her pup', text: 'Her pup, growing inside her. Listen: when she drinks, you can hear its heart.' },
@@ -3929,7 +3949,7 @@ $('seedIcon').innerHTML = icon('seed', 20);
 $('echoIcon').innerHTML = icon('echo', 30);
 $('carryIcon').innerHTML = icon('pup', 20);
 $('dawnIcon').innerHTML = icon('moon', 18);
-$('ctrlHint').innerHTML = `<div class="row"><span class="ico">${icon('mouse', 18)}</span><span class="ico">${icon('keys', 18)}</span> Steer</div><div class="row"><span class="ico">${icon('space', 18)}</span> Echo</div>`;
+$('ctrlHint').innerHTML = `<div class="row"><span class="ico">${icon('mouse', 18)}</span><span class="ico">${icon('keys', 18)}</span> Steer</div><div class="row"><span class="ico">${icon('back', 18)}</span> Down arrow: back up</div><div class="row"><span class="ico">${icon('space', 18)}</span> Echo</div>`;
 
 const G = window.G = {
   screen: 'boot', paused: false, T: null, renderer: null, photos: {},
@@ -3999,7 +4019,7 @@ function sfx(name) {
 }
 
 // ---------- input ----------
-const input = { steer: 0, pointerX: null, ping: false, slow: false };
+const input = { steer: 0, pointerX: null, ping: false, slow: false, back: false, touchBack: false };
 const keys = new Set();
 window.addEventListener('keydown', (e) => {
   if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) return;
@@ -4022,22 +4042,33 @@ window.addEventListener('pointerup', () => { if (G.scan) G.scan.lift(); });
 stage.addEventListener('pointermove', (e) => {
   if (G.screen === 'meet') return;
   if (e.pointerType === 'mouse') input.pointerX = (e.clientX - innerWidth / 2) / (innerWidth / 2);
-  else if (touch) { const dx = e.clientX - touch.x; if (Math.abs(dx) > 14) touch.moved = true; input.pointerX = clamp(dx / (innerWidth * 0.25), -1, 1); }
+  else if (touch) {
+    const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+    if (Math.abs(dx) > 14 || Math.abs(dy) > 14) touch.moved = true;
+    input.pointerX = clamp(dx / (innerWidth * 0.25), -1, 1);
+    input.touchBack = dy > 50 && dy > Math.abs(dx);   // drag down to back up
+  }
 });
 stage.addEventListener('pointerdown', (e) => {
   ac();
   if (G.screen === 'meet') return;
-  if (e.pointerType !== 'mouse') touch = { x: e.clientX, t: performance.now(), moved: false };
+  if (e.pointerType !== 'mouse') touch = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
   else if (G.screen === 'play') input.ping = true;
 });
 stage.addEventListener('pointerup', (e) => {
   if (e.pointerType !== 'mouse' && touch) {
     if (!touch.moved && performance.now() - touch.t < 350 && G.screen === 'play') input.ping = true;
-    touch = null; input.pointerX = 0;
+    touch = null; input.pointerX = 0; input.touchBack = false;
   }
 });
 $('echoBtn').addEventListener('click', (e) => { e.stopPropagation(); ac(); input.ping = true; });
 $('carryBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleCarry(); });
+// hold to back up (phones)
+const backBtn = $('backBtn');
+const backOn = (v) => (e) => { e.stopPropagation(); e.preventDefault(); input.btnBack = v; backBtn.classList.toggle('on', v); };
+backBtn.addEventListener('pointerdown', backOn(true));
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) backBtn.addEventListener(ev, backOn(false));
+$('backIcon').innerHTML = icon('back', 20);
 window.addEventListener('keydown', (e) => {
   if (G.offer && (e.code === 'Enter' || e.code === 'Escape')) { e.preventDefault(); return resolveOffer(e.code === 'Enter'); }
   if (e.code === 'KeyC' && G.screen === 'play' && !G.paused) toggleCarry();
@@ -4097,7 +4128,8 @@ function readInput() {
   if (keys.has('ArrowLeft') || keys.has('KeyA')) st -= 1;
   if (keys.has('ArrowRight') || keys.has('KeyD')) st += 1;
   input.steer = st;
-  input.slow = keys.has('ArrowDown') || keys.has('KeyS');
+  input.slow = false;
+  input.back = keys.has('ArrowDown') || keys.has('KeyS') || !!input.btnBack || !!input.touchBack;
   const out = { ...input };
   input.ping = false;
   if (window.__auto && G.level) Object.assign(out, autopilot());

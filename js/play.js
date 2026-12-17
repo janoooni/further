@@ -269,8 +269,9 @@ export class Level {
     b.h += b.steer * 1.75 * dt;
     const e = run.energy;
     const pupCap = this.pup && !this.carry && this.pupS.stamina < 0.2 ? 0.6 : 1;
-    const want = 4.4 * (run.heavy || 1) * (this.carry ? 0.85 : 1) * pupCap * (input.slow ? 0.45 : 1) * (0.7 + 0.3 * clamp(e / 40, 0, 1));
-    b.speed = lerp(b.speed, want, damp(0.06, dt));
+    let want = 4.4 * (run.heavy || 1) * (this.carry ? 0.85 : 1) * pupCap * (input.slow ? 0.45 : 1) * (0.7 + 0.3 * clamp(e / 40, 0, 1));
+    if (input.back) want = -1.9;   // down arrow: she backs away from the rock
+    b.speed = lerp(b.speed, want, damp(input.back ? 0.12 : 0.06, dt));
     b.x += Math.cos(b.h) * b.speed * dt;
     b.z += Math.sin(b.h) * b.speed * dt;
 
@@ -313,6 +314,13 @@ export class Level {
       if (this.pup && !this.carry) this.pupS.answer = 0.15;
     }
     if (!this.touching) this.lastFree = this.freeT;
+    // pinned against rock for a while without backing up: she turns herself free
+    if (!this.stuckRef || this.t - this.stuckRef.t > 1) {
+      const moved = this.stuckRef ? Math.hypot(b.x - this.stuckRef.x, b.z - this.stuckRef.z) : 9;
+      this.stuck = this.touching && moved < 0.6 && !input.back ? (this.stuck || 0) + 1 : 0;
+      this.stuckRef = { x: b.x, z: b.z, t: this.t };
+    }
+    if (this.stuck >= 2) b.h += 2.4 * dt;
     this.wasTouching = this.touching;
     this.shake = Math.max(0, this.shake - dt);
 

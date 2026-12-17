@@ -434,3 +434,13 @@ body.meet #toast { bottom: auto; top: 70px; }
   body.meet #subs { top: auto; bottom: 8px; left: calc(min(290px, 44vw) + 16px); right: 84px; width: auto; transform: none; }
   body.meet #subs p { font-size: 14px; padding: 4px 10px; }
 }
+
+/* back up: shown on touch screens, hold to reverse */
+#backBtn { display: none; position: absolute; left: 50%; bottom: 26px; transform: translateX(calc(-100% - 70px)); align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(12,14,20,.72); color: #F6F4EF;
+  font: 600 15px Helvetica, Arial, sans-serif; cursor: pointer; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+#backBtn .ico { display: flex; }
+#backBtn.on { background: rgba(242,181,68,.9); color: #1A1407; }
+@media (pointer: coarse) { #backBtn { display: flex; } }
+@media (max-height: 500px) and (orientation: landscape) { #backBtn { bottom: 18px; transform: translateX(calc(-100% - 48px)); padding: 7px 12px; font-size: 13px; } }
+@media (max-width: 600px) and (orientation: portrait) { #backBtn { left: 10px; bottom: 30px; transform: none; padding: 9px 13px; font-size: 14px; } }

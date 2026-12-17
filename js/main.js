@@ -20,7 +20,7 @@ $('seedIcon').innerHTML = icon('seed', 20);
 $('echoIcon').innerHTML = icon('echo', 30);
 $('carryIcon').innerHTML = icon('pup', 20);
 $('dawnIcon').innerHTML = icon('moon', 18);
-$('ctrlHint').innerHTML = `<div class="row"><span class="ico">${icon('mouse', 18)}</span><span class="ico">${icon('keys', 18)}</span> Steer</div><div class="row"><span class="ico">${icon('space', 18)}</span> Echo</div>`;
+$('ctrlHint').innerHTML = `<div class="row"><span class="ico">${icon('mouse', 18)}</span><span class="ico">${icon('keys', 18)}</span> Steer</div><div class="row"><span class="ico">${icon('back', 18)}</span> Down arrow: back up</div><div class="row"><span class="ico">${icon('space', 18)}</span> Echo</div>`;
 
 const G = window.G = {
   screen: 'boot', paused: false, T: null, renderer: null, photos: {},
@@ -90,7 +90,7 @@ function sfx(name) {
 }
 
 // ---------- input ----------
-const input = { steer: 0, pointerX: null, ping: false, slow: false };
+const input = { steer: 0, pointerX: null, ping: false, slow: false, back: false, touchBack: false };
 const keys = new Set();
 window.addEventListener('keydown', (e) => {
   if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) return;
@@ -113,22 +113,33 @@ window.addEventListener('pointerup', () => { if (G.scan) G.scan.lift(); });
 stage.addEventListener('pointermove', (e) => {
   if (G.screen === 'meet') return;
   if (e.pointerType === 'mouse') input.pointerX = (e.clientX - innerWidth / 2) / (innerWidth / 2);
-  else if (touch) { const dx = e.clientX - touch.x; if (Math.abs(dx) > 14) touch.moved = true; input.pointerX = clamp(dx / (innerWidth * 0.25), -1, 1); }
+  else if (touch) {
+    const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+    if (Math.abs(dx) > 14 || Math.abs(dy) > 14) touch.moved = true;
+    input.pointerX = clamp(dx / (innerWidth * 0.25), -1, 1);
+    input.touchBack = dy > 50 && dy > Math.abs(dx);   // drag down to back up
+  }
 });
 stage.addEventListener('pointerdown', (e) => {
   ac();
   if (G.screen === 'meet') return;
-  if (e.pointerType !== 'mouse') touch = { x: e.clientX, t: performance.now(), moved: false };
+  if (e.pointerType !== 'mouse') touch = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
   else if (G.screen === 'play') input.ping = true;
 });
 stage.addEventListener('pointerup', (e) => {
   if (e.pointerType !== 'mouse' && touch) {
     if (!touch.moved && performance.now() - touch.t < 350 && G.screen === 'play') input.ping = true;
-    touch = null; input.pointerX = 0;
+    touch = null; input.pointerX = 0; input.touchBack = false;
   }
 });
 $('echoBtn').addEventListener('click', (e) => { e.stopPropagation(); ac(); input.ping = true; });
 $('carryBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleCarry(); });
+// hold to back up (phones)
+const backBtn = $('backBtn');
+const backOn = (v) => (e) => { e.stopPropagation(); e.preventDefault(); input.btnBack = v; backBtn.classList.toggle('on', v); };
+backBtn.addEventListener('pointerdown', backOn(true));
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) backBtn.addEventListener(ev, backOn(false));
+$('backIcon').innerHTML = icon('back', 20);
 window.addEventListener('keydown', (e) => {
   if (G.offer && (e.code === 'Enter' || e.code === 'Escape')) { e.preventDefault(); return resolveOffer(e.code === 'Enter'); }
   if (e.code === 'KeyC' && G.screen === 'play' && !G.paused) toggleCarry();
@@ -188,7 +199,8 @@ function readInput() {
   if (keys.has('ArrowLeft') || keys.has('KeyA')) st -= 1;
   if (keys.has('ArrowRight') || keys.has('KeyD')) st += 1;
   input.steer = st;
-  input.slow = keys.has('ArrowDown') || keys.has('KeyS');
+  input.slow = false;
+  input.back = keys.has('ArrowDown') || keys.has('KeyS') || !!input.btnBack || !!input.touchBack;
   const out = { ...input };
   input.ping = false;
   if (window.__auto && G.level) Object.assign(out, autopilot());

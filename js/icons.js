@@ -36,6 +36,7 @@ const P = {
   heal: '<path d="M12 3c2 3 6 4 6 9a6 6 0 0 1-12 0c0-5 4-6 6-9z"/><path d="M12 10v6M9 13h6"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  back: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   check: '<path d="M4 12.5l5 5L20 6.5"/>',
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
