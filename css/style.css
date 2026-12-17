@@ -444,3 +444,30 @@ body.meet #toast { bottom: auto; top: 70px; }
 @media (pointer: coarse) { #backBtn { display: flex; } }
 @media (max-height: 500px) and (orientation: landscape) { #backBtn { bottom: 18px; transform: translateX(calc(-100% - 48px)); padding: 7px 12px; font-size: 13px; } }
 @media (max-width: 600px) and (orientation: portrait) { #backBtn { left: 10px; bottom: 30px; transform: none; padding: 9px 13px; font-size: 14px; } }
+
+/* energy: a plain bar */
+#mEnergy { width: 230px; padding: 10px 14px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+#mEnergy .eTop { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+#mEnergy .eIcon { display: flex; color: var(--energy); }
+#mEnergy .eTop b { font-size: 15px; font-weight: 600; color: var(--text-2); }
+#mEnergy #energyVal { margin-left: auto; font-size: 18px; font-weight: 700; }
+#mEnergy .eTrack { height: 10px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+#mEnergy .eFill { height: 100%; width: 100%; border-radius: 999px; background: var(--energy); transition: width .25s; }
+#mEnergy.low .eFill { animation: eLow 1s ease-in-out infinite; }
+#mEnergy.low #energyVal { color: var(--energy); }
+@keyframes eLow { 50% { opacity: .45; } }
+@media (max-width: 760px), (max-height: 520px) {
+  #mEnergy { width: 180px; padding: 7px 11px 9px; }
+  #mEnergy .eTop { margin-bottom: 6px; }
+  #mEnergy .eTop b { font-size: 13px; } #mEnergy #energyVal { font-size: 15px; }
+  #mEnergy .eTrack { height: 8px; }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #mEnergy { width: 150px; padding: 5px 10px 7px; border-radius: 12px; }
+  #mEnergy .eTop { margin-bottom: 4px; gap: 6px; }
+  #mEnergy .eTop b { font-size: 12px; } #mEnergy #energyVal { font-size: 13px; }
+  #mEnergy .eTrack { height: 7px; }
+}
+#mPup { width: 230px; border-radius: 14px; }
+@media (max-width: 760px), (max-height: 520px) { #mPup { width: 180px; } }
+@media (max-height: 430px) and (orientation: landscape) { #mPup { width: 150px; border-radius: 12px; } }

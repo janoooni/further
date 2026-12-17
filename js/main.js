@@ -14,7 +14,7 @@ const c2 = $('c2'), g2 = c2.getContext('2d');
 
 // fill every [data-icon]
 document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon, 18); });
-$('energyIcon').innerHTML = icon('energy', 26);
+$('energyIcon').innerHTML = icon('energy', 18);
 $('pollenIcon').innerHTML = icon('pollen', 20);
 $('seedIcon').innerHTML = icon('seed', 20);
 $('echoIcon').innerHTML = icon('echo', 30);
@@ -776,14 +776,15 @@ $('helpBtn').onclick = openGuide;
 
 // ---------- HUD ----------
 const CIRC_E = 2 * Math.PI * 27, CIRC_D = 2 * Math.PI * 94, CIRC_P = 2 * Math.PI * 45;
-$('energyBar').style.strokeDasharray = CIRC_E; $('dawnBar').style.strokeDasharray = CIRC_D; $('echoBar').style.strokeDasharray = CIRC_P;
+$('dawnBar').style.strokeDasharray = CIRC_D; $('echoBar').style.strokeDasharray = CIRC_P;
 const miniG = $('mini').getContext('2d');
 let lastQuest = '';
 function pupStage() { return clamp(0.2 + G.levelIdx * 0.16, 0, 1); }
 function updateHud() {
   const L = G.level; if (!L) return;
   const h = L.hud();
-  $('energyBar').style.strokeDashoffset = CIRC_E * (1 - h.energy / 100);
+  $('energyBar').style.width = clamp(h.energy, 0, 100) + '%';
+  $('mEnergy').classList.toggle('low', h.energy < 30);
   $('energyVal').textContent = Math.round(h.energy) + '%';
   $('mPollen').classList.toggle('on', h.carrying);
   $('pollenText').textContent = h.carrying ? 'Carrying pollen' : 'No pollen yet';
@@ -820,10 +821,11 @@ function updateHud() {
   else {
     const m = L.marker(innerWidth, innerHeight);
     show(mk);
-    if (innerHeight < 520 && !m.on) {
-      // short phone screens: keep the edge marker clear of the corner panels
+    if (!m.on) {
+      // keep the edge marker clear of the corner panels
       const hr = $('hudTL').getBoundingClientRect();
-      m.x = clamp(m.x, hr.right + 34, innerWidth - 110); m.y = clamp(m.y, 76, innerHeight - 96);
+      if (m.y < hr.bottom + 30) m.x = Math.max(m.x, hr.right + 34);
+      m.x = Math.min(m.x, innerWidth - 110); m.y = clamp(m.y, 76, innerHeight - 96);
     }
     mk.style.left = m.x + 'px'; mk.style.top = m.y + 'px';
     mk.classList.toggle('off', !m.on); mk.classList.toggle('exit', m.kind !== 'agave');
