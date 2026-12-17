@@ -108,7 +108,7 @@ body.three #c2 { visibility: hidden; }
 #marker.off .mArrow { opacity: 1; }
 
 /* --- subtitles for scenes --- */
-#subs { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); width: min(900px, 90vw); text-align: center; pointer-events: none !important; }
+#subs { position: absolute; z-index: 25; left: 50%; bottom: 9vh; transform: translateX(-50%); width: min(900px, 90vw); text-align: center; pointer-events: none !important; }
 #subs p { display: inline; margin: 0; font-size: clamp(22px, 2.6vw, 34px); font-weight: 500; line-height: 1.5; color: #fff; background: rgba(0,0,0,.62); padding: 6px 14px; border-radius: 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 #subs.show p { animation: subIn .6s ease both; }
 @keyframes subIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -380,6 +380,69 @@ body.meet #toast { bottom: auto; top: 70px; }
   #tour .tcard p { font-size: 14px; margin-bottom: 8px; }
 }
 
+/* upright phones: ask the player to turn the phone */
+#rotate { display: none; }
+@media (orientation: portrait) and (max-width: 600px) and (pointer: coarse) {
+  #rotate { display: flex; position: fixed; inset: 0; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: 32px; text-align: center; background: #0E1014; color: #F3EEE3; font-family: Helvetica, Arial, sans-serif; }
+  #rotate b { font-size: 24px; line-height: 1.2; }
+  #rotate span { font-size: 17px; line-height: 1.4; color: #B9B3A6; max-width: 280px; }
+  #rotate .rotPhone { width: 110px; height: 110px; color: #E9B949; animation: rotPhone 2.4s ease-in-out infinite; }
+}
+@keyframes rotPhone { 0%, 20% { transform: rotate(0deg); } 50%, 75% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+
+/* short sideways phones (browser bar showing): everything a size smaller so cards fit without hiding the game */
+@media (max-height: 430px) and (orientation: landscape) {
+  html, body { font-size: 14px; }
+  #corner .pill { width: 38px; height: 38px; min-height: 38px; }
+  #panel { padding: 50px 10px 6px; }
+  #panel > .card { max-height: calc(100vh - 56px); padding: 12px 16px; }
+  .card .kicker { font-size: 12px; margin-bottom: 2px; }
+  .card h1 { font-size: 24px; margin-bottom: 4px; }
+  .card h2 { font-size: 17px; margin-bottom: 4px; }
+  .card h3 { font-size: 13px; margin: 6px 0 4px; }
+  .card p { font-size: 13px; line-height: 1.35; margin-bottom: 6px; }
+  .facts { gap: 4px; margin: 4px 0 2px; }
+  .fact { font-size: 13px; line-height: 1.3; gap: 8px; }
+  .fact .ico { width: 24px; height: 24px; }
+  .row { margin-top: 8px; gap: 6px; }
+  .btn { min-height: 36px; padding: 0 12px; font-size: 14px; }
+  .q { margin: 8px 0 4px; }
+  .q .label { font-size: 14px; margin-bottom: 6px; }
+  .chips { gap: 5px; }
+  .chipbtn { min-height: 34px; padding: 0 12px; font-size: 14px; }
+  .meet { top: 6px; bottom: 6px; left: 6px; width: min(290px, 44vw); justify-content: flex-start; }
+  .meet .card { max-height: 100%; overflow-y: auto; padding: 10px 14px; }
+  .finds { gap: 2px; font-size: 13px; }
+  .finds > div { min-height: 26px; }
+  .finds .box { width: 18px; height: 18px; }
+  #scanToggle { width: 64px; height: 64px; font-size: 12px; bottom: 8px; right: 8px; }
+  #stopCard { top: 6px; left: 6px !important; max-height: calc(100vh - 12px); width: min(290px, 44vw) !important; padding: 10px 12px; }
+  #stopCard h2 { font-size: 16px; }
+  #stopCard p { font-size: 12px; }
+  #stopCard .goal .chip { font-size: 12px; padding: 3px 8px; }
+  #stopCard .btn { min-height: 32px; font-size: 13px; padding: 0 10px; }
+  #tour .tcard { width: min(320px, 56vw); padding: 10px 14px; }
+  #tour .tcard h3, #tour .tcard b { font-size: 16px; }
+  #tour .tcard p { font-size: 13px; }
+  #hudTL { gap: 4px; }
+  .meter .ring, .meterIcon, #pupBadge { width: 30px; height: 30px; }
+  .meterText b { font-size: 11px; } .meterText span { font-size: 13px; }
+  .chip { padding: 3px 9px; font-size: 12px; }
+  #quest { max-width: 40vw; padding: 5px 9px; }
+  .qBody b { font-size: 13px; } .qBody span { font-size: 11px; }
+  .qIcon { width: 28px; height: 28px; }
+  #miniWrap { top: 52px; right: 8px; transform: scale(.48); transform-origin: top right; }
+  #echoBtn, #echoBtn .ring { width: 58px; height: 58px; }
+  #offer { width: min(440px, 72vw); max-height: 94vh; padding: 10px 14px; }
+  #offer p { font-size: 13px; }
+  #subs p { font-size: 16px; }
+  #subs.big p { font-size: 24px; }
+  #toast { font-size: 13px; bottom: 74px; }
+  body.meet #subs { top: auto; bottom: 8px; left: calc(min(290px, 44vw) + 16px); right: 84px; width: auto; transform: none; }
+  body.meet #subs p { font-size: 14px; padding: 4px 10px; }
+}
+
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 <script>
@@ -451,6 +514,11 @@ window.RELIEF = {coordinates: [[-119.0,37.6],[-89.0,37.6],[-89.0,13.4],[-119.0,1
   <div id="offer" class="card hidden" role="dialog"></div>
   <div id="tour" class="hidden"></div>
   <div id="toast" class="hidden"></div>
+</div>
+<div id="rotate" aria-live="polite">
+  <svg class="rotPhone" viewBox="0 0 120 120" aria-hidden="true"><rect x="38" y="18" width="44" height="84" rx="8" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="60" cy="92" r="3.5" fill="currentColor"/></svg>
+  <b>Turn your phone sideways</b>
+  <span>Further plays on its side, so you can see her whole flight.</span>
 </div>
 <noscript><p class="noscript">This game needs JavaScript.</p></noscript>
 <script type="module">
@@ -3438,6 +3506,14 @@ class ScanView {
       this.lens.r = BRUSH * s;
       return this.box;
     }
+    // sideways phone: fit her into the space right of the card
+    if (free && free.left && W > H && H < 520) {
+      const x0 = free.left + 8, w = W - x0 - 8, h = H - 16;
+      const s = Math.min((h * 0.98) / 330, (w * 0.95) / 230);
+      this.box = { s, ox: x0 + w * 0.5 - 335 * s, oy: H * 0.5 - 232 * s };
+      this.lens.r = BRUSH * s;
+      return this.box;
+    }
     const narrow = W < 760;
     const s = narrow ? Math.min((H * 0.5) / 330, (W * 0.9) / 230) : Math.min((H * 0.82) / 330, (W * 0.42) / 230);
     const cx = 335, cy = 232;
@@ -3659,6 +3735,7 @@ const __m_tour = (() => {
 // A guided tour: the screen dims, one thing at a time is highlighted, Next, Next.
 const { icon } = __m_icons;
 
+const TOUCH = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const TOURS = {
   map: [
     { sel: null, icon: 'map', title: 'Her route north', text: 'This map follows one mother bat on her journey. It starts as a sketch.' },
@@ -3668,8 +3745,8 @@ const TOURS = {
     { sel: '#corner', icon: 'feedback', title: 'Any time', text: 'Open this guide, send feedback, or end the game whenever you like.' },
   ],
   play: [
-    { sel: '#ctrlHint', icon: 'bat', title: 'You are her', text: 'She flies forward on her own. Steer with the mouse or arrow keys. On a phone, drag.' },
-    { sel: '#echoBtn', icon: 'echo', title: 'Echo', text: 'Click, tap or press Space. For a moment, her call lights up the rock around her. Then it is dark again.' },
+    { sel: '#ctrlHint', icon: 'bat', title: 'You are her', text: TOUCH ? 'She flies forward on her own. Drag your finger left or right to steer.' : 'She flies forward on her own. Steer with the mouse or arrow keys. On a phone, drag.' },
+    { sel: '#echoBtn', icon: 'echo', title: 'Echo', text: (TOUCH ? 'Tap this button, or tap the screen.' : 'Click, tap or press Space.') + ' For a moment, her call lights up the rock around her. Then it is dark again.' },
     { sel: '#quest', icon: 'agave', title: 'Tonight\u2019s goal', text: 'Only a few agave are in flower, hidden in side passages. A sweet, warm echo means one is close. Gold scent drifts out near it.' },
     { sel: '#mPup', icon: 'pup', title: 'Her pup', text: 'Her pup, growing inside her. Listen: when she drinks, you can hear its heart.' },
     { sel: '#mPollen', icon: 'pollen', title: 'Pollen', text: 'Drinking puts pollen on her face. Carry it to a different flowering agave to pollinate it.' },
@@ -4451,7 +4528,7 @@ function showTitle() {
     </div>
     <div class="row"><button class="btn primary" id="startBtn">${icon('play', 18)} Start</button><span style="color:var(--text-2);font-size:15px">About 15 minutes · sound on</span></div>
   </div>`);
-  $('startBtn').onclick = () => { ac(); showQuestions('pre'); };
+  $('startBtn').onclick = () => { ac(); goSideways(); showQuestions('pre'); };
   $('startBtn').focus();
 }
 
@@ -4640,6 +4717,11 @@ function updateHud() {
   else {
     const m = L.marker(innerWidth, innerHeight);
     show(mk);
+    if (innerHeight < 520 && !m.on) {
+      // short phone screens: keep the edge marker clear of the corner panels
+      const hr = $('hudTL').getBoundingClientRect();
+      m.x = clamp(m.x, hr.right + 34, innerWidth - 110); m.y = clamp(m.y, 76, innerHeight - 96);
+    }
     mk.style.left = m.x + 'px'; mk.style.top = m.y + 'px';
     mk.classList.toggle('off', !m.on); mk.classList.toggle('exit', m.kind !== 'agave');
     mk.querySelector('.mArrow').style.transform = `rotate(${m.ang + Math.PI / 2}rad)`;
@@ -4680,7 +4762,16 @@ function updateHud() {
 
 // ---------- the loop ----------
 let last = performance.now();
+const rotateMQ = matchMedia('(orientation: portrait) and (max-width: 600px) and (pointer: coarse)');
+const mustRotate = () => rotateMQ.matches;
+// on phones, Start also asks for full screen held sideways (Android allows this; iPhone ignores it)
+async function goSideways() {
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  try { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {}
+  try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
+}
 function step(dt) {
+  if (mustRotate()) return;   // upright phone: hold everything until it is turned
   G.lastDt = dt;
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) show('toast', false); }
   if (G.paused) { if (G.offer && G.level) G.level.render(); return; }
@@ -4697,9 +4788,11 @@ function step(dt) {
     if (sc !== 'map' && sc !== 'ending') { g2.fillStyle = 'rgba(8,10,14,.35)'; g2.fillRect(0, 0, innerWidth, innerHeight); }
   } else if (sc === 'meet') {
     const mc = document.querySelector('#panel .meet .card');
-    const top = mc && innerHeight > innerWidth ? Math.round(mc.getBoundingClientRect().top) : 0;
-    const key = innerWidth + 'x' + innerHeight + 'x' + top;
-    if (G.scanKey !== key) { G.scanKey = key; G.scan.layout(innerWidth, innerHeight, top ? { bottom: top } : null); }
+    const rc = mc ? mc.getBoundingClientRect() : null;
+    const top = rc && innerHeight > innerWidth ? Math.round(rc.top) : 0;
+    const left = rc && innerWidth > innerHeight && innerHeight < 520 ? Math.round(rc.right) : 0;
+    const key = innerWidth + 'x' + innerHeight + 'x' + top + 'x' + left;
+    if (G.scanKey !== key) { G.scanKey = key; G.scan.layout(innerWidth, innerHeight, top ? { bottom: top } : left ? { left } : null); }
     G.scan.update(dt);
     const dpr = c2.width / innerWidth;
     g2.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -55,6 +55,14 @@ export class ScanView {
       this.lens.r = BRUSH * s;
       return this.box;
     }
+    // sideways phone: fit her into the space right of the card
+    if (free && free.left && W > H && H < 520) {
+      const x0 = free.left + 8, w = W - x0 - 8, h = H - 16;
+      const s = Math.min((h * 0.98) / 330, (w * 0.95) / 230);
+      this.box = { s, ox: x0 + w * 0.5 - 335 * s, oy: H * 0.5 - 232 * s };
+      this.lens.r = BRUSH * s;
+      return this.box;
+    }
     const narrow = W < 760;
     const s = narrow ? Math.min((H * 0.5) / 330, (W * 0.9) / 230) : Math.min((H * 0.82) / 330, (W * 0.42) / 230);
     const cx = 335, cy = 232;

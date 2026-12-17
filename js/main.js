@@ -619,7 +619,7 @@ function showTitle() {
     </div>
     <div class="row"><button class="btn primary" id="startBtn">${icon('play', 18)} Start</button><span style="color:var(--text-2);font-size:15px">About 15 minutes · sound on</span></div>
   </div>`);
-  $('startBtn').onclick = () => { ac(); showQuestions('pre'); };
+  $('startBtn').onclick = () => { ac(); goSideways(); showQuestions('pre'); };
   $('startBtn').focus();
 }
 
@@ -808,6 +808,11 @@ function updateHud() {
   else {
     const m = L.marker(innerWidth, innerHeight);
     show(mk);
+    if (innerHeight < 520 && !m.on) {
+      // short phone screens: keep the edge marker clear of the corner panels
+      const hr = $('hudTL').getBoundingClientRect();
+      m.x = clamp(m.x, hr.right + 34, innerWidth - 110); m.y = clamp(m.y, 76, innerHeight - 96);
+    }
     mk.style.left = m.x + 'px'; mk.style.top = m.y + 'px';
     mk.classList.toggle('off', !m.on); mk.classList.toggle('exit', m.kind !== 'agave');
     mk.querySelector('.mArrow').style.transform = `rotate(${m.ang + Math.PI / 2}rad)`;
@@ -848,7 +853,16 @@ function updateHud() {
 
 // ---------- the loop ----------
 let last = performance.now();
+const rotateMQ = matchMedia('(orientation: portrait) and (max-width: 600px) and (pointer: coarse)');
+const mustRotate = () => rotateMQ.matches;
+// on phones, Start also asks for full screen held sideways (Android allows this; iPhone ignores it)
+async function goSideways() {
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  try { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {}
+  try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
+}
 function step(dt) {
+  if (mustRotate()) return;   // upright phone: hold everything until it is turned
   G.lastDt = dt;
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) show('toast', false); }
   if (G.paused) { if (G.offer && G.level) G.level.render(); return; }
@@ -865,9 +879,11 @@ function step(dt) {
     if (sc !== 'map' && sc !== 'ending') { g2.fillStyle = 'rgba(8,10,14,.35)'; g2.fillRect(0, 0, innerWidth, innerHeight); }
   } else if (sc === 'meet') {
     const mc = document.querySelector('#panel .meet .card');
-    const top = mc && innerHeight > innerWidth ? Math.round(mc.getBoundingClientRect().top) : 0;
-    const key = innerWidth + 'x' + innerHeight + 'x' + top;
-    if (G.scanKey !== key) { G.scanKey = key; G.scan.layout(innerWidth, innerHeight, top ? { bottom: top } : null); }
+    const rc = mc ? mc.getBoundingClientRect() : null;
+    const top = rc && innerHeight > innerWidth ? Math.round(rc.top) : 0;
+    const left = rc && innerWidth > innerHeight && innerHeight < 520 ? Math.round(rc.right) : 0;
+    const key = innerWidth + 'x' + innerHeight + 'x' + top + 'x' + left;
+    if (G.scanKey !== key) { G.scanKey = key; G.scan.layout(innerWidth, innerHeight, top ? { bottom: top } : left ? { left } : null); }
     G.scan.update(dt);
     const dpr = c2.width / innerWidth;
     g2.setTransform(dpr, 0, 0, dpr, 0, 0);
